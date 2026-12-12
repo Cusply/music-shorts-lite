@@ -20,6 +20,8 @@ Or clone this repo, open the folder in Claude Code and say "set this up".
 
 ## Pro: Music Shorts Autopilot
 Runs every day by itself in free GitHub cloud runners, and also posts to **TikTok, Instagram Reels and Facebook Reels**.
-Get it here: AGENSI_LINK
+Get it here: https://www.agensi.io/skills/music-shorts-autopilot
+
+More from Cusply Software: [Claude Code Workflow Pack](https://www.agensi.io/skills/claude-code-workflow-pack) (bug-fix loop, security review, compliance audit and decision stress-test skills).
 
 Use only music you own or have rights to.

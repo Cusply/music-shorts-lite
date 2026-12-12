@@ -51,4 +51,4 @@ Stuck? Open this folder in Claude Code and ask it. The included `SKILL.md` teach
 
 ## Want it fully hands-off?
 **Music Shorts Autopilot (Pro)** runs every day by itself in free GitHub cloud runners, and also posts to
-TikTok, Instagram Reels and Facebook Reels. Get it here: AGENSI_LINK
+TikTok, Instagram Reels and Facebook Reels. Get it here: https://www.agensi.io/skills/music-shorts-autopilot
