@@ -8,6 +8,7 @@ All heavy lifting is done by ffmpeg subprocess calls (fast, low RAM).
 """
 
 import os
+import shutil
 import gc
 import math
 import time
@@ -612,18 +613,20 @@ def add_text_overlay(video_path: str, track_name: str, artist: str,
     }
     cta_options = _cta_by_mode.get(overlay_mode, _cta_by_mode["none"])
     cta_seed = int(hashlib.md5(track_name.encode()).hexdigest()[:8], 16)
-    cta_text = _escape(cta_options[cta_seed % len(cta_options)])
+    _cta_raw = resolve_cta_text(cta_options[cta_seed % len(cta_options)])
+    cta_text = _escape(_cta_raw or "")
     cta_appear = max(0, total_duration - 3.5)
     cta_end = total_duration
     cta_alpha = f"if(lt(t-{cta_appear:.2f}\\,0.6)\\,(t-{cta_appear:.2f})/0.6\\,1)"
-    filters.append(
-        f"drawtext={font_param}text='{cta_text}':"
-        f"fontsize=56:fontcolor=white:"
-        f"alpha='{cta_alpha}':"
-        f"borderw=6:bordercolor=black:"
-        f"x=(w-text_w)/2:y=220:"
-        f"enable='between(t\\,{cta_appear:.2f}\\,{cta_end:.2f})'"
-    )
+    if _cta_raw:
+        filters.append(
+            f"drawtext={font_param}text='{cta_text}':"
+            f"fontsize=56:fontcolor=white:"
+            f"alpha='{cta_alpha}':"
+            f"borderw=6:bordercolor=black:"
+            f"x=(w-text_w)/2:y=220:"
+            f"enable='between(t\\,{cta_appear:.2f}\\,{cta_end:.2f})'"
+        )
 
     filter_text = ",".join(filters)
 
@@ -669,6 +672,21 @@ def mux_audio_video(video_path: str, audio_path: str,
     return output_path
 
 
+def resolve_cta_text(default: str) -> Optional[str]:
+    """Closing line shown in the last seconds.
+
+    CTA_TEXT unset or empty -> the built-in rotating line (default).
+    CTA_TEXT=off / none     -> no closing line.
+    Anything else           -> that exact text.
+    """
+    custom = os.getenv("CTA_TEXT", "").strip()
+    if not custom:
+        return default
+    if custom.lower() in {"off", "none", "false", "0"}:
+        return None
+    return custom
+
+
 def _burn_cta_only(video_path: str, track_name: str, output_path: str, total_duration: float, overlay_mode: str = "") -> str:
     """Burn just the subscribe CTA at the end — used for no-text-overlay Shorts."""
     import hashlib
@@ -699,7 +717,11 @@ def _burn_cta_only(video_path: str, track_name: str, output_path: str, total_dur
     }
     cta_options = _cta_by_mode.get(overlay_mode, _cta_by_mode["none"])
     cta_seed = int(hashlib.md5(track_name.encode()).hexdigest()[:8], 16)
-    cta_text = cta_options[cta_seed % len(cta_options)].replace("'", "'\\''")
+    _cta_raw = resolve_cta_text(cta_options[cta_seed % len(cta_options)])
+    if not _cta_raw:
+        shutil.copyfile(video_path, output_path)
+        return output_path
+    cta_text = _cta_raw.replace("'", "'\\''")
     cta_appear = max(0, total_duration - 3.5)
     cta_end = total_duration
     cta_alpha = f"if(lt(t-{cta_appear:.2f}\\,0.6)\\,(t-{cta_appear:.2f})/0.6\\,1)"

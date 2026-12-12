@@ -149,6 +149,9 @@ def generate_overlay_text(track_name: str = "", genre: str = "",
     mode = _pick_overlay_mode(short_num=short_num)
     if mode == "none":
         return []
+    custom = _custom_overlay(short_num=short_num)
+    if custom:
+        return custom
     if mode == "vibe":
         return _vibe_overlay(track_name=track_name, short_num=short_num)
     if mode == "protip":
@@ -247,6 +250,40 @@ _VIBE_PROMPTS = [
     ["POV: last day", "of summer"],
     ["sunset playlist", "starts here"],
 ]
+
+
+def load_custom_overlay_lines(path: str = "") -> list:
+    """Read the user's own on-screen text.
+
+    One Short's text per line. Use " / " to split it over two lines on
+    screen. Blank lines and lines starting with # are ignored.
+    """
+    path = path or os.getenv("OVERLAY_LINES_FILE", "overlay_lines.txt")
+    if not os.path.isabs(path):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), path)
+    try:
+        with open(path, encoding="utf-8") as f:
+            raw = f.read().splitlines()
+    except OSError:
+        return []
+    entries = []
+    for line in raw:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = [p.strip() for p in line.split(" / ") if p.strip()]
+        if parts:
+            entries.append(parts[:_OVERLAY_MAX_LINES])
+    return entries
+
+
+def _custom_overlay(short_num: int = 1) -> list:
+    """Rotate through the user's lines: changes daily, differs per Short."""
+    entries = load_custom_overlay_lines()
+    if not entries:
+        return []
+    day = datetime.now(timezone.utc).timetuple().tm_yday
+    return list(entries[(day + short_num - 1) % len(entries)])
 
 
 def _vibe_overlay(track_name: str = "", short_num: int = 1) -> list:

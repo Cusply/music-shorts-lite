@@ -1,0 +1,9 @@
+# Your own on-screen text. Rename this file to overlay_lines.txt to use it.
+# One Short per line. Use " / " to split text over two lines on screen.
+# Lines rotate daily, so each day's Short shows a different one.
+# Blank lines and lines starting with # are ignored.
+
+new single out Friday
+headphones on / for this one
+full track on Spotify / link in bio
+made this at 3am

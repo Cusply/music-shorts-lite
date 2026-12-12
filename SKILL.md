@@ -25,6 +25,7 @@ Walk them through `SETUP.md` step by step, one step at a time. Confirm each step
 - **Google OAuth app left in "Testing" mode.** Refresh tokens then expire after 7 days and uploads stop. It must be switched to **In production**. An unverified app is fine for the user's own channel.
 - The refresh token must be created with both the `youtube.upload` and `youtube.force-ssl` scopes. `youtube_auth_now.py` already requests both.
 - Keys go in `.env`, which is gitignored and must never be shared.
+- Before the first run, ask what text they want on their videos: a closing line (`CTA_TEXT`, e.g. "new single out Friday") and any on-screen lines of their own. Write those into `overlay_lines.txt` for them, using `overlay_lines.example.txt` as the format. If they don't want any, the built-in lines are used.
 
 ### First test run
 Do a local render-only run before going live:
@@ -41,12 +42,14 @@ Then run again with `SKIP_YOUTUBE_UPLOAD=false` and `YOUTUBE_PRIVACY=private`. H
 | `ARTIST_NAME` | .env | Shown in titles and on screen |
 | `NUM_SHORTS` | .env | Shorts per track per run (default 2) |
 | `KEEP_RENDERS_DIR` | .env | Folder to keep a copy of each video (handy locally) |
-| `FOOTAGE_STYLE` | `music` (default): DJ decks, stage lights, vinyl, neon, mixed with genre visuals. `mixed`: people/lifestyle clips first. |
+| `FOOTAGE_STYLE` | env | `music` (default): DJ decks, stage lights, vinyl, neon, mixed with genre visuals. `mixed`: people/lifestyle clips first. |
 | `YOUTUBE_PRIVACY` | .env | `private` / `unlisted` / `public` |
 | `DESCRIPTION_FOOTER` | .env | The user's own links or call to action (use `\n` for new lines) |
 | `PINNED_COMMENT` | .env | Optional first comment under each Short |
 | `DESCRIPTION_HASHTAGS` | env | Hashtag line in the description |
 | `OVERLAY_MODE_ROTATION` | env | e.g. `none` for clean visuals only, or `vibe,none` |
+| `CTA_TEXT` | env | The closing line in the last seconds, e.g. `new single out Friday`. `off` hides it. Unset = built-in rotating line |
+| `OVERLAY_LINES_FILE` | env | Your own on-screen text (default `overlay_lines.txt`). One Short per line, ` / ` splits a line; rotates daily. See `overlay_lines.example.txt` |
 | `RECYCLE_TRACKS` | env | `false` = stop once every track is posted |
 | `SCHEDULE_UPLOADS` | env | `false` = publish immediately |
 
