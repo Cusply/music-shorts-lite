@@ -64,9 +64,22 @@ class BrightFootage(unittest.TestCase):
     def test_bright_people_queries_go_first(self):
         seen = []
         with mock.patch.object(ff, "_pexels_search", side_effect=lambda q, **k: seen.append(q) or []), \
+             mock.patch.dict(os.environ, {"FOOTAGE_STYLE": "mixed"}), \
              mock.patch.object(ff.time, "sleep", lambda s: None):
             ff._fetch_pexels("default", 2, tempfile.gettempdir())
         self.assertIn(seen[0], ff.PEXELS_BRIGHT_PEOPLE_KEYWORDS)
+
+
+class MusicStyleDefault(unittest.TestCase):
+    def test_default_style_leads_with_music_visuals_not_people(self):
+        seen = []
+        env = {k: v for k, v in os.environ.items() if k != "FOOTAGE_STYLE"}
+        with mock.patch.object(ff, "_pexels_search", side_effect=lambda q, **k: seen.append(q) or []), \
+             mock.patch.dict(os.environ, env, clear=True), \
+             mock.patch.object(ff.time, "sleep", lambda s: None):
+            ff._fetch_pexels("electronic", 3, "/tmp")
+        self.assertIn(seen[0], ff.PEXELS_MUSIC_KEYWORDS)
+        self.assertFalse(set(seen) & set(ff.PEXELS_BRIGHT_PEOPLE_KEYWORDS))
 
 
 class PostingTimes(unittest.TestCase):
@@ -93,6 +106,7 @@ class Variety(unittest.TestCase):
     def test_people_and_eye_catching_queries_alternate(self):
         seen = []
         with mock.patch.object(ff, "_pexels_search", side_effect=lambda q, **k: seen.append(q) or []), \
+             mock.patch.dict(os.environ, {"FOOTAGE_STYLE": "mixed"}), \
              mock.patch.object(ff.time, "sleep", lambda s: None):
             ff._fetch_pexels("default", 2, tempfile.gettempdir())
         self.assertIn(seen[0], ff.PEXELS_BRIGHT_PEOPLE_KEYWORDS)

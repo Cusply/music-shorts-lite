@@ -17,6 +17,9 @@ Here is what one run does (`generate_short.py`):
 
 ## How to help the user
 
+### Installed as a plugin
+If this skill's base directory is inside `~/.claude/plugins/`, the pipeline files live in the plugin cache, not in the user's project. Before setup, ask which folder they want to use (suggest a new `music-shorts` folder) and copy every file from the skill's base directory into it, skipping `.git` and `.claude-plugin`. Run all commands from that folder, and never write `.env`, `music/` or renders into the plugin cache.
+
 ### First-time setup
 Walk them through `SETUP.md` step by step, one step at a time. Confirm each step before moving on. The common failure points are:
 - **Google OAuth app left in "Testing" mode.** Refresh tokens then expire after 7 days and uploads stop. It must be switched to **In production**. An unverified app is fine for the user's own channel.
@@ -38,6 +41,7 @@ Then run again with `SKIP_YOUTUBE_UPLOAD=false` and `YOUTUBE_PRIVACY=private`. H
 | `ARTIST_NAME` | .env | Shown in titles and on screen |
 | `NUM_SHORTS` | .env | Shorts per track per run (default 2) |
 | `KEEP_RENDERS_DIR` | .env | Folder to keep a copy of each video (handy locally) |
+| `FOOTAGE_STYLE` | `music` (default): DJ decks, stage lights, vinyl, neon, mixed with genre visuals. `mixed`: people/lifestyle clips first. |
 | `YOUTUBE_PRIVACY` | .env | `private` / `unlisted` / `public` |
 | `DESCRIPTION_FOOTER` | .env | The user's own links or call to action (use `\n` for new lines) |
 | `PINNED_COMMENT` | .env | Optional first comment under each Short |
@@ -50,6 +54,7 @@ Then run again with `SKIP_YOUTUBE_UPLOAD=false` and `YOUTUBE_PRIVACY=private`. H
 - Open the failed run in the repo's **Actions** tab and look for `ERROR` lines.
 - `PEXELS_API_KEY is not set`: the secret is missing or misnamed.
 - `invalid_grant` on upload: the refresh token expired or was revoked. Usually the app was still in Testing mode. Fix that, re-run `youtube_auth_now.py`, then update the secret.
+- No text on the video and `drawtext` / exit status 8 in the log: the local ffmpeg was built without text support. Check with `ffmpeg -filters | grep drawtext`; on Mac install an ffmpeg build that includes freetype. GitHub's Ubuntu runners already have it.
 - `quotaExceeded`: YouTube's default quota allows about 6 uploads a day. Lower `NUM_SHORTS` or how often it runs.
 - `Comment 403`: the token lacks the `force-ssl` scope. Re-run `youtube_auth_now.py`.
 - Nothing posted and the log says "All tracks have been posted": add more files to `music/`.

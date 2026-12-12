@@ -222,6 +222,18 @@ PEXELS_BRIGHT_PEOPLE_KEYWORDS = [
     "adults dancing party colorful",
 ]
 
+# Music-first visuals: gear, stages, lights. Used by FOOTAGE_STYLE=music
+# (the default), so the Short reads as a music video, not random b-roll.
+PEXELS_MUSIC_KEYWORDS = [
+    "dj mixer hands close up", "turntable vinyl spinning", "speaker cone vibrating",
+    "concert stage lights", "stage lights smoke", "laser show concert",
+    "audio equalizer lights", "synthesizer keys close up", "studio mixing console",
+    "guitar strings close up", "drummer slow motion", "headphones neon light",
+    "neon lights abstract", "light streaks motion", "festival lights night",
+    "sound waves abstract", "piano keys close up", "microphone stage spotlight",
+    "led wall visuals", "disco ball lights",
+]
+
 # "Wait, what am I watching" visuals: odd, satisfying, hypnotic. Mixed in with
 # the people clips so every Short has variety.
 PEXELS_EYE_CATCHING_KEYWORDS = [
@@ -582,13 +594,21 @@ def _fetch_pexels(genre: str, num_clips: int, output_dir: str, exclude_ids: set 
     eye_keywords = list(PEXELS_EYE_CATCHING_KEYWORDS)
     random.shuffle(bright_keywords)
     random.shuffle(eye_keywords)
-    # Alternate bright people with eye-catching visuals, then subjects/POV,
-    # then mood scenery as backup.
-    mixed = []
-    for i in range(max(len(bright_keywords), len(eye_keywords))):
-        mixed += bright_keywords[i:i + 1] + eye_keywords[i:i + 1]
-    subject_count = min(len(subject_keywords), max(4, num_clips))
-    keywords = mixed + subject_keywords[:subject_count] + mood_keywords
+    style = os.getenv("FOOTAGE_STYLE", "music").strip().lower()
+    if style == "mixed":
+        # Alternate bright people with eye-catching visuals, then subjects/POV,
+        # then mood scenery as backup.
+        mixed = []
+        for i in range(max(len(bright_keywords), len(eye_keywords))):
+            mixed += bright_keywords[i:i + 1] + eye_keywords[i:i + 1]
+        subject_count = min(len(subject_keywords), max(4, num_clips))
+        keywords = mixed + subject_keywords[:subject_count] + mood_keywords
+    else:
+        # Music gear/stage visuals first; genre scenery and eye-catching
+        # visuals only fill gaps. No random people.
+        music_keywords = list(PEXELS_MUSIC_KEYWORDS)
+        random.shuffle(music_keywords)
+        keywords = music_keywords + mood_keywords + eye_keywords
     dark_spares = []
 
     downloaded = []

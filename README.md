@@ -7,7 +7,16 @@ Turn your own music into beat-synced YouTube Shorts, free. A Claude Code skill.
 - Pulls matching vertical stock footage (Pexels, free) and cuts it on the beat
 - Renders 1080x1920 and uploads to YouTube with a title, description and tags
 
-Setup takes about 20 minutes: see [SETUP.md](SETUP.md). Open the folder in Claude Code and say "set this up" to be walked through it.
+## Install
+
+In Claude Code:
+```
+/plugin marketplace add Cusply/music-shorts-lite
+/plugin install music-shorts-lite@cusply
+```
+Then say "set up music shorts" and Claude walks you through it (about 20 minutes, see [SETUP.md](SETUP.md)).
+
+Or clone this repo, open the folder in Claude Code and say "set this up".
 
 ## Pro: Music Shorts Autopilot
 Runs every day by itself in free GitHub cloud runners, and also posts to **TikTok, Instagram Reels and Facebook Reels**.
